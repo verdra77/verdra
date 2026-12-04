@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verdra x Soyvegan</title>
+    <link rel="icon" type="image/png"
+        href="https://img1.pic.in.th/images/384096778_346481414576383_4844154860616921281_n.jpg">
+    <link rel="stylesheet" href="mainstyle.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:image" content="https://img5.pic.in.th/file/secure-sv1/sddsd702f51d592b70a9e.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <script src="js/protect.js"></script>
+</head>
+
+<body>
+    <nav>
+        <div class="container">
+            <div class="nav-con">
+                <div class="nav-left">
+                    <img src="https://img1.pic.in.th/images/384096778_346481414576383_4844154860616921281_n.jpg"
+                        alt="Logo" class="nav-logo-img">
+                    <div class="nav-title-text">LISTNAME</div>
+                </div>
+                <div class="nav-right">
+                    <a href="https://www.facebook.com/verdra.diwa/" target="_blank" class="social-link">
+                        <i class="fa-brands fa-facebook"></i>
+                    </a>
+                    <a href="https://www.youtube.com/@verdrabxy4664" target="_blank" class="social-link">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                    <a href="admin.html" class="social-link" title="Admin Panel">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <section class="maincontent">
+        <div class="maincontent-img background-container">
+            <div class="particles"></div>
+            <div class="particle-container">
+                <div class="particle-layer layer-1"></div>
+                <div class="particle-layer layer-2"></div>
+                <div class="particle-layer layer-3"></div>
+            </div>
+            <div class="overlay-texture"></div>
+            <div class="overlay"></div>
+            <canvas id="homeCanvas" aria-hidden="true"></canvas>
+            <div id="cursorAura" class="cursor-aura" aria-hidden="true"></div>
+            <video class="main-bg" autoplay muted loop playsinline preload="auto">
+                <source src="VERDRA - JUSTWARD (PROD.4CASH).mp4" type="video/mp4">
+            </video>
+            <div class="center-content">
+                <div class="title-fade-wrapper">
+                    <h1 class="main-title text-unselectable" data-text="VERDRA">VERDRA</h1>
+                </div>
+                <div class="center-btn">
+                    <a href="Member.html" class="btn btn-cloudcus">CLOUDCUS</a>
+                    <a href="memberr.html" class="btn btn-cloudcus">VERDRA</a>
+                    <a href="memberrr.html" class="btn btn-cloudcus">SOYVEGAN</a>
+                </div>
+
+                <div class="member-count-wrapper">
+                    <div class="member-count">
+                        <span class="live-dot"></span>
+                        <i class="fa-regular fa-user"></i>
+                        <span class="list-text">LIST ALL (...)</span>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <footer class="site-footer">
+        <p>© 2026 VERDRA X SOYVEGAN | DESIGNED BY DROWNING </p>
+    </footer>
+
+    <div class="music-dock" id="musicDock">
+        <div class="volume-panel">
+            <i class="fa-solid fa-volume-low volume-mini-icon"></i>
+            <input id="volumeSlider" type="range" min="0" max="100" value="50" aria-label="ปรับระดับเสียง">
+            <span id="volumeLabel" class="volume-pct">50%</span>
+        </div>
+        <button type="button" id="musicBtnBox" class="music-control" onclick="toggleMusic()" title="เปิด / ปิดเพลง">
+            <i id="musicIcon" class="fa-solid fa-volume-xmark"></i>
+        </button>
+    </div>
+
+    <audio id="myAudio" loop>
+        <source src="verdra-justward.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+        const audio = document.getElementById("myAudio");
+        const icon = document.getElementById("musicIcon");
+        const musicBtn = document.getElementById("musicBtnBox");
+        const volumeSlider = document.getElementById("volumeSlider");
+        const volumeLabel = document.getElementById("volumeLabel");
+
+        let rawVol = null;
+        try {
+            rawVol = localStorage.getItem("verdra_volume");
+        } catch (_) { }
+        const parsedVol = rawVol !== null ? Number(rawVol) : 50;
+        let lastNonZeroVolume = Number.isFinite(parsedVol) && parsedVol > 0 ? Math.min(100, parsedVol) : 50;
+        const initialVol = Number.isFinite(parsedVol) ? Math.max(0, Math.min(100, parsedVol)) : 50;
+
+        audio.volume = initialVol / 100;
+        volumeSlider.value = String(initialVol);
+        volumeLabel.textContent = initialVol + "%";
+        volumeSlider.style.setProperty("--vol", initialVol + "%");
+
+        function syncAudioUI() {
+            const pct = Math.round(audio.volume * 100);
+            volumeSlider.value = String(pct);
+            volumeLabel.textContent = pct + "%";
+            volumeSlider.style.setProperty("--vol", pct + "%");
+
+            if (audio.paused || pct === 0) {
+                icon.className = "fa-solid fa-volume-xmark";
+                if (musicBtn) musicBtn.classList.remove("playing");
+            } else {
+                icon.className = pct < 50 ? "fa-solid fa-volume-low" : "fa-solid fa-volume-high";
+                if (musicBtn) musicBtn.classList.add("playing");
+            }
+        }
+
+        function toggleMusic() {
+            if (audio.paused) {
+                if (audio.volume === 0) {
+                    audio.volume = lastNonZeroVolume / 100;
+                }
+                audio.play().then(syncAudioUI).catch(function (error) {
+                    console.log("Browser blocked autoplay: ", error);
+                });
+                syncAudioUI();
+            } else {
+                audio.pause();
+                syncAudioUI();
+            }
+        }
+
+        volumeSlider.addEventListener("input", function () {
+            const pct = Number(volumeSlider.value);
+            audio.volume = pct / 100;
+            if (pct > 0) {
+                lastNonZeroVolume = pct;
+            }
+            try {
+                localStorage.setItem("verdra_volume", String(pct));
+            } catch (_) { }
+
+            if (pct > 0 && audio.paused) {
+                audio.play().then(syncAudioUI).catch(function () { });
+            } else if (pct === 0 && !audio.paused) {
+                audio.pause();
+            }
+            syncAudioUI();
+        });
+
+        syncAudioUI();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/home-count.js"></script>
+    <script src="js/home-fx.js"></script>
+
+</body>
+
+</html>

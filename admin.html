@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Verdra</title>
+    <link rel="icon" type="image/png"
+        href="https://img1.pic.in.th/images/384096778_346481414576383_4844154860616921281_n.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Prompt:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="js/protect.js"></script>
+</head>
+
+<body>
+    <div class="bg-backdrop" aria-hidden="true"></div>
+    <div class="bg-overlay" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-badge">
+                    <img src="https://img1.pic.in.th/images/384096778_346481414576383_4844154860616921281_n.jpg"
+                        alt="Verdra">
+                </div>
+                <h1>VERDRA ADMIN</h1>
+            </div>
+            <div class="topbar-actions">
+                <span id="adminEmailBadge" class="admin-email-pill hidden"></span>
+                <a href="index.html" class="btn btn-glass"><i class="fa-solid fa-house"></i> หน้าแรกเว็บ</a>
+                <button id="logoutBtn" type="button" class="btn btn-danger hidden">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <div id="configWarning" class="notice-banner hidden">
+            <strong>ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล</strong><br>
+            กรุณาตั้งค่าการเชื่อมต่อในไฟล์ <code>js/supabase-config.js</code> ให้เรียบร้อยก่อนใช้งาน
+        </div>
+
+        <!-- Login View -->
+        <section id="loginView" class="login-stage hidden">
+            <div class="login-wrap panel">
+                <div class="login-glow"></div>
+                <div class="login-header">
+                    <div class="login-crest">
+                        <img src="https://img1.pic.in.th/images/384096778_346481414576383_4844154860616921281_n.jpg"
+                            alt="Verdra Logo">
+                    </div>
+                    <span class="login-kicker">VERDRA NEVER FAKE</span>
+                    <h2>เข้าสู่ระบบหลังบ้าน</h2>
+                </div>
+                <div id="loginError" class="error-text hidden"></div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">ชื่อผู้ใช้</label>
+                        <div class="input-icon-wrap">
+                            <i class="fa-regular fa-user input-icon"></i>
+                            <input id="loginEmail" type="text" class="form-control has-icon"
+                                placeholder="กรอกชื่อผู้ใช้" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">รหัสผ่าน</label>
+                        <div class="password-wrap input-icon-wrap">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input id="loginPassword" type="password" class="form-control has-icon"
+                                placeholder="กรอกรหัสผ่าน" required autocomplete="current-password">
+                            <button id="togglePasswordBtn" type="button" class="password-toggle"
+                                aria-label="แสดงรหัสผ่าน">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-login"
+                        style="width: 100%; margin-top: 8px;">
+                        <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Login Success Transition -->
+        <section id="loginSuccessView" class="login-stage hidden">
+            <div class="login-wrap panel login-success-card">
+                <div class="login-glow"></div>
+                <div id="successCheckWrap" class="success-check-wrap">
+                    <span class="success-ripple"></span>
+                    <span class="success-ripple ripple-delay"></span>
+                    <div class="success-check-ring">
+                        <svg class="success-svg" viewBox="0 0 64 64" aria-hidden="true">
+                            <circle class="success-svg-circle" cx="32" cy="32" r="28" fill="none" />
+                            <path class="success-svg-check" fill="none" d="M19 33 L28 42 L46 23" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="login-kicker">ACCESS GRANTED</span>
+                <h2>เข้าสู่ระบบสำเร็จ</h2>
+                <p id="loginSuccessText" class="login-success-text">ยินดีต้อนรับ กำลังเข้าสู่หน้าหลังบ้าน...</p>
+                <div class="login-progress-track">
+                    <div id="loginProgressFill" class="login-progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboardView" class="dashboard-shell hidden">
+            <aside class="panel admin-sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-header">
+                        <span class="sidebar-title">สังกัด</span>
+                        <button id="manageClansBtn" type="button" class="sidebar-manage-btn" title="เพิ่มหรือลบสังกัด">
+                            <i class="fa-solid fa-sliders"></i> จัดการ
+                        </button>
+                    </div>
+                    <div id="clanSidebarList" class="sidebar-nav-list"></div>
+                </div>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-header">
+                        <span class="sidebar-title">หมวดหมู่</span>
+                        <button id="manageCategoriesBtn" type="button" class="sidebar-manage-btn" title="เพิ่มหรือลบหมวดหมู่">
+                            <i class="fa-solid fa-sliders"></i> จัดการ
+                        </button>
+                    </div>
+                    <div id="categorySidebarList" class="sidebar-nav-list"></div>
+                </div>
+            </aside>
+
+            <div class="panel admin-workspace dashboard-panel">
+                <div class="workspace-header">
+                    <div class="workspace-title-group">
+                        <h2 id="workspaceTitle">ทั้งหมด</h2>
+                        <span id="workspaceCount" class="workspace-count-pill">0 คน</span>
+                    </div>
+                    <div class="workspace-actions">
+                        <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+                            <button id="viewGridBtn" type="button" class="view-btn active" title="มุมมองการ์ด">
+                                <i class="fa-solid fa-grip"></i> การ์ด
+                            </button>
+                            <button id="viewTableBtn" type="button" class="view-btn" title="มุมมองตาราง">
+                                <i class="fa-solid fa-list"></i> ตาราง
+                            </button>
+                        </div>
+                        <div class="export-group" role="group" aria-label="สำรองข้อมูล">
+                            <button id="exportJsonBtn" type="button" class="btn btn-sm" title="ดาวน์โหลดไฟล์สำรองข้อมูลทั้งหมด (JSON)">
+                                <i class="fa-solid fa-download"></i> JSON
+                            </button>
+                            <button id="exportCsvBtn" type="button" class="btn btn-sm" title="ดาวน์โหลดตารางสมาชิกที่กรองอยู่ (CSV)">
+                                <i class="fa-solid fa-file-csv"></i> CSV
+                            </button>
+                        </div>
+                        <button id="addMemberBtn" type="button" class="btn btn-primary">
+                            <i class="fa-solid fa-user-plus"></i> เพิ่มสมาชิก
+                        </button>
+                    </div>
+                </div>
+
+                <div class="workspace-search">
+                    <div class="input-icon-wrap">
+                        <i class="fa-solid fa-magnifying-glass input-icon"></i>
+                        <input id="adminSearchInput" type="text" class="form-control has-icon"
+                            placeholder="ค้นหาชื่อสมาชิก, ตำแหน่ง หรือลิงก์ Facebook...">
+                    </div>
+                </div>
+
+                <div id="membersCardRoot" class="members-card-root"></div>
+
+                <div id="tableWrap" class="table-wrap hidden">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>สมาชิก</th>
+                                <th>สังกัด</th>
+                                <th>หมวดหมู่</th>
+                                <th>ตำแหน่ง / ยศ</th>
+                                <th>ลำดับ</th>
+                                <th>Facebook</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="tableEmptyState" class="empty-state hidden">ไม่พบข้อมูลสมาชิกที่ตรงกับเงื่อนไข</div>
+                <div id="paginationBar" class="pagination-bar hidden"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="admin-footer">
+        <p>© 2026 VERDRA X SOYVEGAN | DESIGNED BY DROWNING</p>
+    </footer>
+
+    <!-- Add / Edit Member Modal -->
+    <div id="memberModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">เพิ่มสมาชิกใหม่</h2>
+                <button id="closeModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <div class="form-group">
+                    <label>สังกัด (เลือกได้หลายสังกัด)</label>
+                    <div id="memberClansChecklist" class="clans-checklist"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="memberCategory">หมวดหมู่หัวข้อหน้าเว็บ</label>
+                        <select id="memberCategory" class="form-control" required>
+                            <option value="FOUNDER">FOUNDER</option>
+                            <option value="LEADERS">LEADERS</option>
+                            <option value="MEMBERS">MEMBERS</option>
+                            <option value="MEMBER ROLEPLAY">MEMBER ROLEPLAY</option>
+                            <option value="MEMBER ESPORTS">MEMBER ESPORTS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberRoleLabel">ตำแหน่ง / ยศที่แสดง</label>
+                        <input id="memberRoleLabel" type="text" class="form-control"
+                            placeholder="เช่น Founder, Leader, Member" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="memberName">ชื่อสมาชิก</label>
+                        <input id="memberName" type="text" class="form-control" placeholder="กรอกชื่อสมาชิก" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="memberSortOrder">ลำดับการแสดง (จัดเรียงอัตโนมัติ)</label>
+                        <input id="memberSortOrder" type="number" class="form-control" min="1" placeholder="อัตโนมัติ (ต่อท้าย)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="memberAvatarUrl">ลิงก์รูปโปรไฟล์ (URL)</label>
+                    <div class="avatar-input-row">
+                        <input id="memberAvatarUrl" type="url" class="form-control" placeholder="https://..." required>
+                        <button id="useDefaultAvatarBtn" type="button" class="btn btn-sm">ใช้โลโก้กลุ่ม</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="memberFacebookUrl">ลิงก์ Facebook (เว้นว่างได้ถ้าไม่มี)</label>
+                    <input id="memberFacebookUrl" type="url" class="form-control"
+                        placeholder="https://www.facebook.com/...">
+                </div>
+
+                <div class="preview-box">
+                    <div class="preview-label">ตัวอย่างการ์ดบนหน้าเว็บ</div>
+                    <div class="preview-card">
+                        <img id="previewAvatar" src="" alt="Preview">
+                        <div>
+                            <div id="previewName" style="font-weight:700; color:#fff;">ชื่อสมาชิก</div>
+                            <span id="previewRole" class="role-badge member">Member</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button id="cancelModalBtn" type="button" class="btn">ยกเลิก</button>
+                    <button id="saveMemberBtn" type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="deleteModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 420px;">
+            <div class="modal-header">
+                <h2>ยืนยันการลบสมาชิก</h2>
+                <button id="closeDeleteModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="deleteConfirmText" style="color: #cbd5e1; line-height: 1.6;"></p>
+            <div class="modal-footer">
+                <button id="cancelDeleteBtn" type="button" class="btn">ยกเลิก</button>
+                <button id="confirmDeleteBtn" type="button" class="btn btn-danger">
+                    <i class="fa-solid fa-trash"></i> ลบสมาชิก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Categories Modal -->
+    <div id="categoryModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 520px;">
+            <div class="modal-header">
+                <h2>จัดการหมวดหมู่</h2>
+                <button id="closeCategoryModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="categorySetupNotice" class="notice-banner hidden" style="margin-bottom: 14px; font-size: 0.84rem; padding: 12px 14px;">
+                ยังไม่ได้สร้างตาราง <code>categories</code> ในฐานข้อมูล (กรุณารันคำสั่ง SQL สร้างตารางหมวดหมู่ก่อนจึงจะเพิ่ม/ลบถาวรได้)
+            </div>
+
+            <form id="addCategoryForm" class="cat-add-form">
+                <div class="cat-add-row">
+                    <input id="newCategoryName" type="text" class="form-control" placeholder="ชื่อหมวดหมู่ใหม่ (เช่น VIP, STAFF)" required>
+                    <input id="newCategoryOrder" type="number" class="form-control cat-order-input" min="0" placeholder="ลำดับ">
+                    <button id="addCategorySubmitBtn" type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> เพิ่ม
+                    </button>
+                </div>
+            </form>
+
+            <div id="categoryManageList" class="category-manage-list"></div>
+
+            <div class="modal-footer">
+                <button id="doneCategoryModalBtn" type="button" class="btn">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Category Confirm Modal -->
+    <div id="deleteCategoryModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2>ยืนยันการลบหมวดหมู่</h2>
+                <button id="closeDeleteCategoryModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="deleteCategoryDesc" style="color: #e2e8f0; line-height: 1.6; margin-bottom: 14px;"></p>
+
+            <div id="deleteCategoryMemberOptions" class="radio-option-group hidden">
+                <label class="radio-option-card">
+                    <input type="radio" name="deleteCategoryMode" value="move" checked>
+                    <div>
+                        <div class="radio-option-title">ย้ายสมาชิกไปหมวดหมู่อื่น (แนะนำ)</div>
+                        <select id="deleteCategoryMoveTarget" class="form-control" style="margin-top: 8px;"></select>
+                    </div>
+                </label>
+                <label class="radio-option-card danger-option">
+                    <input type="radio" name="deleteCategoryMode" value="purge">
+                    <div>
+                        <div class="radio-option-title">ลบสมาชิกทั้งหมดในหมวดหมู่นี้ด้วย</div>
+                        <div class="radio-option-sub">รายชื่อสมาชิกในหมวดนี้จะถูกลบถาวร</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button id="cancelDeleteCategoryBtn" type="button" class="btn">ยกเลิก</button>
+                <button id="confirmDeleteCategoryBtn" type="button" class="btn btn-danger">
+                    <i class="fa-solid fa-trash"></i> ลบหมวดหมู่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Clans Modal -->
+    <div id="clanModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 560px;">
+            <div class="modal-header">
+                <h2>จัดการสังกัด / กลุ่ม</h2>
+                <button id="closeClanModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="clanSetupNotice" class="notice-banner hidden" style="margin-bottom: 14px; font-size: 0.84rem; padding: 12px 14px;">
+                ยังไม่ได้สร้างตาราง <code>clans</code> ในฐานข้อมูล (กรุณารันคำสั่ง SQL สร้างตารางสังกัดก่อนจึงจะเพิ่ม/ลบถาวรได้)
+            </div>
+
+            <form id="addClanForm" class="cat-add-form">
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label for="newClanLabel">ชื่อสังกัด (แสดงบนเว็บ)</label>
+                        <input id="newClanLabel" type="text" class="form-control" placeholder="เช่น Phoenix" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label for="newClanKey">รหัสสังกัด (ภาษาอังกฤษ/ตัวเลข)</label>
+                        <input id="newClanKey" type="text" class="form-control" placeholder="เช่น phoenix" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label for="newClanAvatar">ลิงก์โลโก้ประจำสังกัด (เว้นว่างได้)</label>
+                        <input id="newClanAvatar" type="url" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label for="newClanOrder">ลำดับการแสดง</label>
+                        <input id="newClanOrder" type="number" class="form-control" min="0" placeholder="อัตโนมัติ">
+                    </div>
+                </div>
+                <div class="clan-form-bottom">
+                    <label class="checkbox-inline">
+                        <input id="newClanShowOnHome" type="checkbox" checked>
+                        <span>แสดงปุ่มสังกัดนี้บนหน้าแรกเว็บ</span>
+                    </label>
+                    <button id="addClanSubmitBtn" type="submit" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-plus"></i> เพิ่มสังกัด
+                    </button>
+                </div>
+            </form>
+
+            <div id="clanManageList" class="category-manage-list"></div>
+
+            <div class="modal-footer">
+                <button id="doneClanModalBtn" type="button" class="btn">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Clan Confirm Modal -->
+    <div id="deleteClanModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2>ยืนยันการลบสังกัด</h2>
+                <button id="closeDeleteClanModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="deleteClanDesc" style="color: #e2e8f0; line-height: 1.6; margin-bottom: 14px;"></p>
+
+            <div id="deleteClanMemberOptions" class="radio-option-group hidden">
+                <label class="radio-option-card">
+                    <input type="radio" name="deleteClanMode" value="move" checked>
+                    <div>
+                        <div class="radio-option-title">ย้ายสมาชิกไปสังกัดอื่น (แนะนำ)</div>
+                        <select id="deleteClanMoveTarget" class="form-control" style="margin-top: 8px;"></select>
+                    </div>
+                </label>
+                <label class="radio-option-card danger-option">
+                    <input type="radio" name="deleteClanMode" value="purge">
+                    <div>
+                        <div class="radio-option-title">ลบสมาชิกทั้งหมดในสังกัดนี้ด้วย</div>
+                        <div class="radio-option-sub">รายชื่อสมาชิกในสังกัดนี้จะถูกลบถาวร</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button id="cancelDeleteClanBtn" type="button" class="btn">ยกเลิก</button>
+                <button id="confirmDeleteClanBtn" type="button" class="btn btn-danger">
+                    <i class="fa-solid fa-trash"></i> ลบสังกัด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div id="editCategoryModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2>แก้ไขหมวดหมู่</h2>
+                <button id="closeEditCategoryModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="editCategoryForm">
+                <input type="hidden" id="editCategoryId">
+                <input type="hidden" id="editCategoryOldName">
+                <div class="form-group">
+                    <label for="editCategoryName">ชื่อหมวดหมู่</label>
+                    <input id="editCategoryName" type="text" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="editCategoryOrder">ลำดับการแสดง (เลขน้อยขึ้นก่อน)</label>
+                    <input id="editCategoryOrder" type="number" class="form-control" min="0" required>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancelEditCategoryBtn" type="button" class="btn">ยกเลิก</button>
+                    <button id="saveEditCategoryBtn" type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Clan Modal -->
+    <div id="editClanModal" class="modal-backdrop hidden">
+        <div class="modal-card" style="max-width: 480px;">
+            <div class="modal-header">
+                <h2>แก้ไขสังกัด</h2>
+                <button id="closeEditClanModalBtn" type="button" class="modal-close" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="editClanForm">
+                <input type="hidden" id="editClanId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editClanLabel">ชื่อสังกัด</label>
+                        <input id="editClanLabel" type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editClanOrder">ลำดับการแสดง</label>
+                        <input id="editClanOrder" type="number" class="form-control" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editClanAvatar">ลิงก์โลโก้ประจำสังกัด</label>
+                    <input id="editClanAvatar" type="url" class="form-control" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-inline">
+                        <input id="editClanShowOnHome" type="checkbox">
+                        <span>แสดงปุ่มสังกัดนี้บนหน้าแรกเว็บ</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancelEditClanBtn" type="button" class="btn">ยกเลิก</button>
+                    <button id="saveEditClanBtn" type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
