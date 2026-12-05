@@ -829,6 +829,11 @@ nav::after {
     width: 100%;
 }
 
+.particles {
+    opacity: 0.85;
+    animation: snowDownChaos 60s linear infinite;
+}
+
 .maincontent-img video.main-bg,
 .maincontent-img img.main-bg {
     position: absolute;
@@ -841,6 +846,15 @@ nav::after {
     filter: brightness(0.78);
     pointer-events: none;
     z-index: 1;
+}
+
+.maincontent-img video.main-bg {
+    opacity: 0;
+    transition: opacity 1.05s ease-out;
+}
+
+.maincontent-img video.main-bg.bg-ready {
+    opacity: 1;
 }
 
 .overlay {
@@ -881,7 +895,24 @@ nav::after {
     flex-direction: column;
     align-items: center;
     margin-bottom: 40px;
-    animation: titleRevealSmooth 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale3d(0.95, 0.95, 1);
+    animation: none;
+}
+
+body.hero-reveal .title-fade-wrapper {
+    animation: titleRevealSmooth 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeInUpSmooth {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
 }
 
 @keyframes titleRevealSmooth {
@@ -960,7 +991,13 @@ nav::after {
     flex-wrap: wrap;
     gap: 22px;
     margin-bottom: 40px;
-    animation: fadeInUp 1s ease-out 0.95s forwards;
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    animation: none;
+}
+
+body.hero-reveal .center-btn {
+    animation: fadeInUpSmooth 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
 }
 
 .center-btn .btn {
@@ -1045,7 +1082,13 @@ nav::after {
 /* LIST ALL Glass Pill */
 .member-count-wrapper {
     margin-top: 6px;
-    animation: fadeInUp 1s ease-out 1.25s forwards;
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    animation: none;
+}
+
+body.hero-reveal .member-count-wrapper {
+    animation: fadeInUpSmooth 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.68s forwards;
 }
 
 .member-count {
@@ -1099,7 +1142,7 @@ nav::after {
     50% { opacity: 1; transform: scale(1.15); }
 }
 
-/* Music Dock & Volume Control */
+/* Music Dock & Volume Control - Verdra Monochrome Luxury */
 .music-dock {
     position: fixed;
     bottom: 24px;
@@ -1115,16 +1158,19 @@ nav::after {
     align-items: center;
     gap: 10px;
     height: 44px;
-    padding: 0 14px;
+    padding: 0 15px;
     border-radius: 999px;
-    background: rgba(8, 10, 14, 0.84);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(10, 12, 16, 0.92) 100%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     backdrop-filter: blur(14px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 12px 28px rgba(0, 0, 0, 0.72);
     opacity: 0;
     transform: translateX(14px) scale(0.95);
     pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .music-dock:hover .volume-panel,
@@ -1136,12 +1182,16 @@ nav::after {
 }
 
 .music-dock:has(.music-control.playing) .volume-panel {
-    border-color: rgba(241, 196, 15, 0.45);
+    border-color: rgba(255, 255, 255, 0.48);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 12px 30px rgba(0, 0, 0, 0.78),
+        0 0 18px rgba(255, 255, 255, 0.12);
 }
 
 .volume-mini-icon {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.75);
 }
 
 #volumeSlider {
@@ -1150,7 +1200,7 @@ nav::after {
     width: 96px;
     height: 4px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #f1c40f var(--vol, 50%), rgba(255, 255, 255, 0.2) var(--vol, 50%));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0%, #ffffff var(--vol, 50%), rgba(255, 255, 255, 0.16) var(--vol, 50%));
     outline: none;
     cursor: pointer;
 }
@@ -1162,14 +1212,15 @@ nav::after {
     height: 14px;
     border-radius: 50%;
     background: #ffffff;
-    border: 2px solid #f1c40f;
-    box-shadow: 0 0 10px rgba(241, 196, 15, 0.7);
+    border: 2px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
     cursor: pointer;
-    transition: transform 0.15s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 #volumeSlider::-webkit-slider-thumb:hover {
     transform: scale(1.18);
+    box-shadow: 0 0 16px #ffffff;
 }
 
 #volumeSlider::-moz-range-thumb {
@@ -1177,29 +1228,62 @@ nav::after {
     height: 14px;
     border-radius: 50%;
     background: #ffffff;
-    border: 2px solid #f1c40f;
-    box-shadow: 0 0 10px rgba(241, 196, 15, 0.7);
+    border: 2px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
     cursor: pointer;
 }
 
 .volume-pct {
-    min-width: 34px;
+    min-width: 36px;
     text-align: right;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.85);
-    font-family: sans-serif;
+    letter-spacing: 0.4px;
+    color: rgba(255, 255, 255, 0.88);
+    font-family: 'Cinzel', sans-serif;
 }
 
 .music-control {
     position: relative;
     bottom: auto;
     right: auto;
-    width: 54px;
-    height: 54px;
-    font-size: 1.25rem;
-    border-width: 1.5px;
+    width: 52px;
+    height: 52px;
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.92);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(14, 16, 20, 0.92) 55%, rgba(0, 0, 0, 0.97) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 28px rgba(0, 0, 0, 0.78);
     flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.music-control:hover {
+    transform: translateY(-2px) scale(1.06);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(20, 24, 30, 0.94) 100%);
+    border-color: rgba(255, 255, 255, 0.78);
+    color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 24px rgba(255, 255, 255, 0.28),
+        0 14px 30px rgba(0, 0, 0, 0.82);
+}
+
+.music-control:hover i {
+    transform: scale(1.06);
+}
+
+.music-control.playing {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.88);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(16, 18, 24, 0.94) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        0 0 26px rgba(255, 255, 255, 0.36),
+        0 12px 28px rgba(0, 0, 0, 0.8);
 }
 
 .music-control.playing::after {
@@ -1207,14 +1291,14 @@ nav::after {
     position: absolute;
     inset: -6px;
     border-radius: 50%;
-    border: 1.5px solid rgba(241, 196, 15, 0.55);
-    animation: musicWave 1.6s ease-out infinite;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    animation: musicWave 1.8s ease-out infinite;
     pointer-events: none;
 }
 
 @keyframes musicWave {
     0% { transform: scale(0.95); opacity: 0.85; }
-    100% { transform: scale(1.38); opacity: 0; }
+    100% { transform: scale(1.4); opacity: 0; }
 }
 
 @media screen and (max-width: 768px) {
@@ -1232,5 +1316,14 @@ nav::after {
     .member-count {
         font-size: 0.88rem;
         padding: 8px 18px;
+    }
+
+    .music-dock {
+        bottom: 16px;
+        right: 16px;
+    }
+
+    #volumeSlider {
+        width: 78px;
     }
 }
