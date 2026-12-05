@@ -128,7 +128,58 @@
         requestAnimationFrame(draw);
     }
 
+    function initIntroSequence() {
+        const video = document.querySelector('video.main-bg');
+        let minDelayDone = false;
+        let videoReady = !video || video.readyState >= 2;
+        let revealed = false;
+
+        const showHero = () => {
+            if (revealed) return;
+            revealed = true;
+            document.body.classList.add('hero-reveal');
+        };
+
+        const tryReveal = () => {
+            if (minDelayDone && videoReady) {
+                showHero();
+            }
+        };
+
+        if (video) {
+            const markVideoReady = () => {
+                video.classList.add('bg-ready');
+                if (!videoReady) {
+                    videoReady = true;
+                    tryReveal();
+                }
+            };
+
+            if (video.readyState >= 2) {
+                markVideoReady();
+            } else {
+                video.addEventListener('loadeddata', markVideoReady, { once: true });
+                video.addEventListener('canplay', markVideoReady, { once: true });
+                video.addEventListener('playing', markVideoReady, { once: true });
+                video.addEventListener('error', markVideoReady, { once: true });
+            }
+        }
+
+        // โชว์ดาวและพื้นหลังให้เห็นก่อนอย่างน้อย ~1.1 วินาที แล้วค่อยเปิดข้อความและปุ่มขึ้นมา
+        setTimeout(() => {
+            minDelayDone = true;
+            tryReveal();
+        }, 1100);
+
+        // กันค้างกรณีเน็ตช้าหรือวิดีโอโหลดนาน ให้ตัวหนังสือขึ้นอย่างช้าสุดไม่เกิน 2.6 วินาที
+        setTimeout(() => {
+            if (video) video.classList.add('bg-ready');
+            showHero();
+        }, 2600);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        initIntroSequence();
         initCursorAura();
         initCanvasParticles();
     });
